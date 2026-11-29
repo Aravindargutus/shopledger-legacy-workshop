@@ -63,3 +63,22 @@ test('invoice caps SAVE10 at ₹150 on ₹2,240 before calculating GST', () => {
   assert.equal(figures.tax, 104.50);
   assert.equal(figures.total, 2194.50);
 });
+
+test('historical invoice keeps the discount saved when its coupon is now inactive', () => {
+  const order = {
+    id: 1009,
+    items: [{ name: 'Tea', hsn: '0902', price: 1500, qty: 1 }],
+    coupon: 'DIWALI20',
+    subtotal: 1500,
+    discount: 250,
+    tax: 225,
+    total: 1475,
+  };
+  const figures = invoice.computeInvoiceFigures(order);
+
+  assert.equal(figures.discount, 250);
+  assert.equal(figures.rows[0].lineTax, 225);
+  assert.equal(figures.tax, order.tax);
+  assert.equal(figures.total, order.total);
+  assert.doesNotMatch(invoice.render(order), /Accountant Reconciliation Notice/);
+});
